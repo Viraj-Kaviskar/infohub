@@ -1,36 +1,173 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Online Code Platform
 
-## Getting Started
+A comprehensive online learning platform where teachers can create video lectures and students can watch, comment, and review them.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### For Teachers
+- Create and manage video lectures
+- Add detailed descriptions to lectures
+- Upload YouTube video URLs
+- View student engagement through comments and reviews
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### For Students
+- Browse available lectures
+- Watch video lectures with embedded YouTube player
+- Add comments on lectures
+- Rate and review lectures (1-5 stars)
+- View other students' comments and reviews
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Authentication
+- Separate login/signup for students and teachers
+- Role-based access control
+- Secure password hashing with bcrypt
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
 
-## Learn More
+- **Frontend**: Next.js 15, React 19, TypeScript
+- **Styling**: Tailwind CSS
+- **Authentication**: NextAuth.js
+- **Database**: Prisma ORM with SQLite
+- **Validation**: Zod schema validation
+- **Password Hashing**: bcrypt
 
-To learn more about Next.js, take a look at the following resources:
+## Prerequisites
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Node.js 18+ 
+- npm or yarn
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Installation
 
-## Deploy on Vercel
+1. **Clone the repository**
+   ```bash
+   git clone <your-repo-url>
+   cd infohub
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. **Set up environment variables**
+   Create a `.env` file in the root directory:
+   ```env
+   DATABASE_URL="file:./dev.db"
+   NEXTAUTH_SECRET="your-secret-key-here"
+   NEXTAUTH_URL="http://localhost:3000"
+   ```
+
+4. **Set up the database**
+   ```bash
+   npx prisma generate
+   npx prisma db push
+   ```
+
+5. **Run the development server**
+   ```bash
+   npm run dev
+   ```
+
+6. **Open your browser**
+   Navigate to [http://localhost:3000](http://localhost:3000)
+
+## Usage
+
+### Getting Started
+
+1. **First Visit**: You'll see the landing page with a "Get Started" button
+2. **Sign Up**: Click "Get Started" and choose to sign up as either a Student or Teacher
+3. **Create Account**: Fill in your name, email, password, and select your role
+
+### For Teachers
+
+1. **Create Lectures**: After logging in, click the "Create Lecture" button
+2. **Fill Details**: Provide title, description, and YouTube video URL
+3. **Optional**: Add a custom thumbnail URL (YouTube thumbnails are used by default)
+4. **Publish**: Click "Create Lecture" to publish your lecture
+
+### For Students
+
+1. **Browse Lectures**: View all available lectures on the main page
+2. **Watch Lectures**: Click "Watch Lecture" to open the full lecture view
+3. **Interact**: Add comments and reviews to lectures
+4. **Rate**: Give 1-5 star ratings with optional comments
+
+## API Endpoints
+
+### Authentication
+- `POST /api/auth/signup` - User registration
+- `GET/POST /api/auth/[...nextauth]` - NextAuth.js endpoints
+
+### Lectures
+- `GET /api/lectures` - Fetch all lectures
+- `POST /api/lectures` - Create new lecture (teachers only)
+
+### Comments
+- `GET /api/lectures/[id]/comments` - Fetch comments for a lecture
+- `POST /api/lectures/[id]/comments` - Add comment (students only)
+
+### Reviews
+- `GET /api/lectures/[id]/reviews` - Fetch reviews for a lecture
+- `POST /api/lectures/[id]/reviews` - Add review (students only)
+
+## Database Schema
+
+The platform uses the following main entities:
+
+- **User**: Students and teachers with role-based access
+- **Lecture**: Video lectures with metadata and teacher association
+- **Comment**: Student comments on lectures
+- **Review**: Student ratings and reviews of lectures
+
+## Security Features
+
+- Password hashing with bcrypt
+- Role-based access control
+- Input validation with Zod schemas
+- Protected API routes
+- Session management with NextAuth.js
+
+## Customization
+
+### Adding New Video Platforms
+
+To support video platforms other than YouTube, modify the `getVideoId` function in `LectureCard.tsx` and update the video player accordingly.
+
+### Styling
+
+The platform uses Tailwind CSS. Modify the classes in the component files to customize the appearance.
+
+### Database
+
+To use a different database (PostgreSQL, MySQL), update the `datasource` in `prisma/schema.prisma` and install the appropriate database driver.
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Database Connection Error**: Ensure your `.env` file has the correct `DATABASE_URL`
+2. **Authentication Issues**: Check that `NEXTAUTH_SECRET` is set and unique
+3. **Video Not Playing**: Verify the YouTube URL is correct and accessible
+
+### Development
+
+- **Reset Database**: `npx prisma db push --force-reset`
+- **View Database**: `npx prisma studio`
+- **Generate Prisma Client**: `npx prisma generate`
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License.
+
+## Support
+
+For support and questions, please open an issue in the repository.

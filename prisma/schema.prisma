@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String          @id @default(cuid())
+  email       String          @unique
+  name        String
+  password    String
+  role        UserRole        @default(STUDENT)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  comments    Comment[]
+  courses     Course[]
+  enrollments Enrollment[]
+  lectures    Lecture[]
+  reviews     Review[]
+  progress    VideoProgress[]
+  videos      Video[]
+
+  @@map("users")
+}
+
+model Course {
+  id          String       @id @default(cuid())
+  title       String
+  description String
+  thumbnail   String?
+  price       Float        @default(0.0)
+  isPublished Boolean      @default(false)
+  teacherId   String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  teacher     User         @relation(fields: [teacherId], references: [id])
+  enrollments Enrollment[]
+  lectures    Lecture[]
+
+  @@map("courses")
+}
+
+model Lecture {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  order       Int?
+  courseId    String?
+  teacherId   String
+  videoUrl    String
+  thumbnail   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  comments    Comment[]
+  teacher     User      @relation(fields: [teacherId], references: [id])
+  course      Course?   @relation(fields: [courseId], references: [id])
+  reviews     Review[]
+  videos      Video[]
+
+  @@map("lectures")
+}
+
+model Video {
+  id               String          @id @default(cuid())
+  title            String
+  description      String?
+  filePath         String
+  thumbnail        String?
+  duration         Int?
+  fileSize         Int?
+  mimeType         String?
+  order            Int
+  lectureId        String?
+  teacherId        String
+  originalFilename String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  progress         VideoProgress[]
+  teacher          User            @relation(fields: [teacherId], references: [id])
+  lecture          Lecture?        @relation(fields: [lectureId], references: [id])
+
+  @@map("videos")
+}
+
+model Enrollment {
+  id          String    @id @default(cuid())
+  userId      String
+  courseId    String
+  enrolledAt  DateTime  @default(now())
+  completedAt DateTime?
+  isCompleted Boolean   @default(false)
+  course      Course    @relation(fields: [courseId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@unique([userId, courseId])
+  @@map("enrollments")
+}
+
+model VideoProgress {
+  id           String    @id @default(cuid())
+  userId       String
+  videoId      String
+  isWatched    Boolean   @default(false)
+  watchedAt    DateTime?
+  progress     Float     @default(0.0)
+  lastPosition Float     @default(0.0)
+  video        Video     @relation(fields: [videoId], references: [id])
+  user         User      @relation(fields: [userId], references: [id])
+
+  @@unique([userId, videoId])
+  @@map("video_progress")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  lectureId String
+  studentId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  student   User     @relation(fields: [studentId], references: [id])
+  lecture   Lecture  @relation(fields: [lectureId], references: [id])
+
+  @@map("comments")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?
+  lectureId String
+  studentId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  student   User     @relation(fields: [studentId], references: [id])
+  lecture   Lecture  @relation(fields: [lectureId], references: [id])
+
+  @@map("reviews")
+}
+
+enum UserRole {
+  STUDENT
+  TEACHER
+  ADMIN
+}
