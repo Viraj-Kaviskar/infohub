@@ -1,4 +1,4 @@
-# Online Code Platform
+# InfoHub - Online Course Platform
 
 A comprehensive online learning platform where teachers can create video lectures and students can watch, comment, and review them.
 
@@ -40,7 +40,7 @@ A comprehensive online learning platform where teachers can create video lecture
 
 1. **Clone the repository**
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/Viraj-Kaviskar/infohub.git
    cd infohub
    ```
 
